@@ -1,0 +1,74 @@
+[[test]]
+name = "go doc knows the packages of this file"
+open = "a.go:8"
+keys = "f. ah<Enter>"
+[test.files]
+"go.mod" = "module x\n"
+"a.go" = """
+package x
+
+import (
+	"net/http"
+	yaml "gopkg.in/yaml.v3"
+)
+
+var c http.Client
+"""
+[[test.runs]]
+command = "go doc net/http"
+out = "package http"
+[test.expect]
+output = "package http"
+
+[[test]]
+name = "a name of another package"
+open = "a.go:8"
+keys = "fC ah<Enter>"
+[test.files]
+"go.mod" = "module x\n"
+"a.go" = """
+package x
+
+import (
+	"net/http"
+	yaml "gopkg.in/yaml.v3"
+)
+
+var c http.Client
+"""
+[[test.runs]]
+command = "go doc net/http.Client"
+out = "type Client struct"
+[test.expect]
+output = "type Client struct"
+
+[[test]]
+name = "a name from here, and otherwise any other"
+open = "calc/a.go"
+keys = "w ah<Enter>"
+files = { "go.mod" = "module x\n", "calc/a.go" = "package strings\n" }
+[[test.runs]]
+command = "go doc -u ./calc strings"
+code = 1
+err = "doc: no symbol strings in package x/calc"
+[[test.runs]]
+command = "go doc strings"
+out = "package strings"
+[test.expect]
+output = "package strings"
+
+[[test]]
+name = "nothing is offered for a keyword, and nothing is found"
+open = "a.go"
+keys = " ahnope.Nope<Enter>"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "go doc -u ./ nope.Nope"
+code = 1
+err = "doc: no symbol nope.Nope"
+[[test.runs]]
+command = "go doc nope.Nope"
+code = 1
+err = "doc: no such package"
+[test.expect]
+message = "go doc knows nothing about nope.Nope"

@@ -1,0 +1,107 @@
+[[test]]
+name = "a new file gets the package of the ones beside it"
+open = "calc/sum.go"
+keys = " anitem<Enter>"
+files = { "go.mod" = "module x\n", "calc/a.go" = "//go:build ignore\n\npackage main\n", "calc/sum.go" = "package sums\n" }
+[test.expect]
+file = "calc/item.go"
+text = "package sums\n\n\n"
+cursor = "3:1"
+
+[[test]]
+name = "a new package"
+open = "main.go"
+keys = " aninternal/go-cart/<Enter>"
+files = { "go.mod" = "module x\n", "main.go" = "package main\n" }
+[test.expect]
+file = "internal/go-cart/cart.go"
+text = "package cart\n\n\n"
+
+[[test]]
+name = "a new program"
+open = "calc.go"
+keys = " ancmd/shop/<Enter>"
+files = { "go.mod" = "module x\n", "calc.go" = "package calc\n" }
+[test.expect]
+file = "cmd/shop/main.go"
+text = "package main\n\nfunc main() {\n\t\n}\n"
+cursor = "4:1"
+
+[[test]]
+name = "in the top folder the module has the name"
+open = "go.mod"
+keys = " antotal<Enter>"
+files = { "go.mod" = "module example.com/go-shop/v2\n" }
+[test.expect]
+file = "total.go"
+text = "package shop\n\n\n"
+
+[[test]]
+name = "a path that leads out of the module"
+open = "a.go"
+keys = " an../b<Enter>"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[test.expect]
+file = "a.go"
+message = "“../b” is not in this module"
+
+[[test]]
+name = "a file that is there already"
+open = "a.go"
+keys = " anb.go<Enter>"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n", "b.go" = "package x\n" }
+[test.expect]
+file = "b.go"
+message = "b.go is there already"
+
+[[test]]
+name = "an empty file made in another way is filled too"
+open = "calc/item.go"
+files = { "go.mod" = "module x\n", "calc/sum.go" = "package calc\n" }
+[test.expect]
+text = "package calc\n\n\n"
+
+[[test]]
+name = "unless the settings say no"
+open = "calc/item.go"
+config = "[plugins.venule-go]\nfill_new_files = false\n"
+files = { "go.mod" = "module x\n", "calc/sum.go" = "package calc\n" }
+[test.expect]
+text = ""
+
+[[test]]
+name = "from a method to its test"
+open = "cart.go:5"
+keys = " aj"
+files = { "go.mod" = "module x\n", "cart.go" = "package x\n\n// Sum adds\n// it up.\nfunc (c *Cart[T]) Sum() T {\n\treturn 0\n}\n", "cart_test.go" = "package x\n\nfunc TestSum(t *testing.T) {\n}\n\nfunc TestCart_Sum(t *testing.T) {\n}\n" }
+[test.expect]
+file = "cart_test.go"
+cursor = "6:1"
+
+[[test]]
+name = "and from a test to its method"
+open = "cart_test.go:7"
+keys = " aj"
+files = { "go.mod" = "module x\n", "cart.go" = "package x\n\nfunc Sum() {\n}\n\nfunc (Cart) Sum() {\n\treturn\n}\n", "cart_test.go" = "package x\n\nfunc TestSum(t *testing.T) {\n}\n\nfunc TestCart_Sum(t *testing.T) {\n}\n" }
+[test.expect]
+file = "cart.go"
+cursor = "6:1"
+
+[[test]]
+name = "code without tests gets some"
+open = "calc/sum.go:4"
+keys = " ajSt.Log(1)<Esc>"
+files = { "go.mod" = "module x\n", "calc/sum.go" = "package sums\n\nfunc sum() {\n\treturn\n}\n" }
+[test.expect]
+file = "calc/sum_test.go"
+text = "package sums\n\nimport \"testing\"\n\nfunc TestSum(t *testing.T) {\n\tt.Log(1)\n}\n"
+message = ""
+
+[[test]]
+name = "a test without code"
+open = "all_test.go"
+keys = " aj"
+files = { "go.mod" = "module x\n", "all_test.go" = "package x\n" }
+[test.expect]
+file = "all_test.go"
+message = "There is no all.go"

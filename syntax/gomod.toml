@@ -1,0 +1,21 @@
+# Colours for go.mod and go.work.
+
+[[context]]
+name = "code"
+numbers = "peach"
+marks = "sub"
+# The `go` in go.uber.org is a part of a name.
+joins = "./-"
+rules = [
+  { at = "//", line = true, ink = "dim", face = "italic" },
+  { at = '"', enter = "text", ink = "green" },
+]
+
+[context.words]
+mauve = "module go toolchain godebug require exclude replace retract tool ignore use"
+
+[[context]]
+name = "text"
+ink = "green"
+end = '"'
+line = true

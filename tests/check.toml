@@ -1,0 +1,108 @@
+[[test]]
+name = "what vet finds"
+open = "cmd/shop/main.go:1"
+keys = " ak]d"
+files = { "go.mod" = "module x\n", "cmd/shop/main.go" = "package main\n\nfunc main() {\n\tfmt.Printf(\"%d\", \"two\")\n}\n" }
+[[test.runs]]
+command = "go vet ./..."
+code = 1
+err = '''
+# x/cmd/shop
+# [x/cmd/shop]
+cmd/shop/main.go:4:13: fmt.Printf format %d has arg "two" of wrong type string
+calc/sum.go:9:2: unreachable code
+'''
+[test.expect]
+cursor = "4:13"
+problems = ["calc/sum.go:9: unreachable code", "cmd/shop/main.go:4: fmt.Printf format %d has arg \"two\" of wrong type string"]
+
+[[test]]
+name = "code that does not compile, with all that the compiler says"
+open = "a.go"
+keys = " ak"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "go vet ./..."
+code = 1
+err = "# x\n# [x]\nvet: ./a.go:14:2: undefined: os\n"
+[[test.runs]]
+command = "go build -gcflags=-e -o /dev/null ./..."
+code = 1
+err = "# x\n./a.go:11:5: declared and not used: err\n./a.go:12:9: cannot use n as string value:\n\tneeds a conversion\n./a.go:14:2: undefined: os\n"
+[test.expect]
+problems = ["a.go:11: declared and not used: err", "a.go:12: cannot use n as string value:", "a.go:14: undefined: os"]
+message = "3 errors. ]d goes there, Space o shows more"
+
+[[test]]
+name = "nothing to find"
+open = "a.go"
+keys = " ak"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "go vet ./..."
+[test.expect]
+message = "No problems"
+
+[[test]]
+name = "a go.mod that is broken"
+open = "a.go"
+keys = " ak"
+files = { "go.mod" = "modul x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "go vet ./..."
+code = 1
+err = "go: errors parsing go.mod:\ngo.mod:1: unknown directive: modul\n"
+[test.expect]
+message = "The check did not work"
+output = "go: errors parsing go.mod:\ngo.mod:1: unknown directive: modul"
+
+[[test]]
+name = "golangci-lint where the project has settings for it"
+open = "calc/sum.go"
+keys = " ak"
+files = { "go.mod" = "module x\n", ".golangci.yml" = "version: \"2\"\n", "calc/sum.go" = "package calc\n" }
+[[test.runs]]
+command = "golangci-lint run --output.json.path stdout --show-stats=false ./..."
+code = 1
+out = '''
+{"Issues":[{"FromLinter":"unused","Text":"func quote is unused","Severity":"","Pos":{"Filename":"calc/sum.go","Offset":555,"Line":34,"Column":6}},{"FromLinter":"typecheck","Text":": # x/calc [x/calc.test]\ncalc/sum_test.go:5:12: syntax error: unexpected *, expected (","Severity":"","Pos":{"Filename":"calc/sum.go","Offset":0,"Line":1,"Column":1}}],"Report":{"Linters":[]}}
+'''
+[test.expect]
+problems = ["calc/sum.go:34: func quote is unused (unused)", "calc/sum_test.go:5: syntax error: unexpected *, expected ("]
+message = "1 error and 1 warning. ]d goes there, Space o shows more"
+
+[[test]]
+name = "a golangci-lint that is too old"
+open = "a.go"
+keys = " ak"
+config = "[plugins.venule-go]\ncheck = \"golangci-lint\"\n"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "golangci-lint run --output.json.path stdout --show-stats=false ./..."
+code = 3
+err = "Error: unknown flag: --output.json.path"
+[test.expect]
+message = "This needs golangci-lint 2. Yours is older"
+
+[[test]]
+name = "a Go command runs with what you add"
+open = "a.go"
+keys = " acget<Enter>golang.org/x/text@latest<Enter>"
+files = { "go.mod" = "module x\n", "a.go" = "package x\n" }
+[[test.runs]]
+command = "go get golang.org/x/text@latest"
+out = "go: added golang.org/x/text v0.45.0"
+[test.expect]
+message = "go get golang.org/x/text@latest is done"
+output = "go: added golang.org/x/text v0.45.0"
+
+[[test]]
+name = "run takes the package of the file on screen"
+open = "cmd/shop/main.go"
+keys = " acrun ./<Enter><Enter>"
+files = { "go.mod" = "module x\n", "cmd/shop/main.go" = "package main\n" }
+[[test.runs]]
+command = "go run ./cmd/shop"
+out = "hi"
+[test.expect]
+output = "hi"

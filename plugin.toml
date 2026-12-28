@@ -1,0 +1,98 @@
+name = "venule-go"
+version = "0.1.0"
+about = "Go for Venule: colours, gopls, go vet, golangci-lint and go doc"
+api = 1
+
+# The only programs main.lua may run.
+programs = ["go", "golangci-lint"]
+
+# A project is the nearest folder with one of these.
+root = ["go.mod", "go.work"]
+
+[[language]]
+name = "go"
+files = ["*.go"]
+syntax = "syntax/go.toml"
+indent = "tab"
+ink = "sky"
+comment = "//"
+indent_end = [":"]
+
+[[language]]
+name = "gomod"
+files = ["go.mod"]
+syntax = "syntax/gomod.toml"
+indent = "tab"
+ink = "sky"
+comment = "//"
+
+[[language]]
+name = "gowork"
+files = ["go.work"]
+syntax = "syntax/gomod.toml"
+indent = "tab"
+ink = "sky"
+comment = "//"
+
+# All modules of a workspace share one server.
+[[server]]
+name = "gopls"
+program = "gopls"
+languages = { go = "go", gomod = "go.mod", gowork = "go.work" }
+root = ["go.work", "go.mod"]
+# Venule does not tell servers about files that other programs change, such as go.mod after `go get`,
+# so gopls looks for itself.
+options = { fileWatcher = "poll" }
+install = "go install golang.org/x/tools/gopls@latest"
+
+[[command]]
+title = "Check the module with go vet or golangci-lint"
+name = "check"
+menu = "ak"
+hint = "check"
+languages = ["go", "gomod"]
+run = "check"
+
+[[command]]
+title = "Go command"
+name = "go"
+menu = "ac"
+hint = "go"
+languages = ["go", "gomod", "gowork"]
+run = "command"
+
+[[command]]
+title = "New file or package"
+name = "new"
+menu = "an"
+hint = "new file"
+languages = ["go", "gomod"]
+run = "new_file"
+
+[[command]]
+title = "Jump between code and its tests"
+menu = "aj"
+hint = "code and tests"
+languages = ["go"]
+run = "code_and_tests"
+
+[[command]]
+title = "Look something up with go doc"
+name = "doc"
+menu = "ah"
+hint = "go doc"
+languages = ["go"]
+run = "doc"
+
+[[on]]
+event = "create"
+languages = ["go"]
+run = "created"
+
+[[setting]]
+name = "check"
+default = "auto"
+
+[[setting]]
+name = "fill_new_files"
+default = true

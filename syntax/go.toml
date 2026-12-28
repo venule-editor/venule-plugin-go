@@ -1,0 +1,74 @@
+# Colours for Go. How this file works is described in Venule's docs/plugins.md.
+
+[[context]]
+name = "code"
+numbers = "peach"
+calls = "blue"
+types = "yellow"
+marks = "sub"
+# Go's public functions have a capital too. A Venule that does not know this yet shows them as types.
+big_calls = true
+rules = [
+  { at = "//go:", first = true, line = true, ink = "teal" },
+  { at = "//", line = true, ink = "dim", face = "italic" },
+  { at = "/*", enter = "comment", ink = "dim", face = "italic" },
+  { at = '"', enter = "text", ink = "green" },
+  { at = "`", enter = "raw", ink = "green" },
+  { at = "'", enter = "character", ink = "green" },
+]
+
+[context.words]
+mauve = """
+break case chan const continue default defer else fallthrough for func go goto if import
+interface map package range return select struct switch type var
+"""
+yellow = """
+any bool byte comparable complex64 complex128 error float32 float64 int int8 int16 int32 int64
+rune string uint uint8 uint16 uint32 uint64 uintptr
+"""
+peach = "true false nil iota"
+
+[[context]]
+name = "comment"
+ink = "dim"
+face = "italic"
+end = "*/"
+
+[[context]]
+name = "text"
+ink = "green"
+end = '"'
+escape = '\'
+line = true
+rules = [
+  { at = "%%", ink = "peach" },
+  { at = "%v", ink = "peach" },
+  { at = "%+v", ink = "peach" },
+  { at = "%#v", ink = "peach" },
+  { at = "%s", ink = "peach" },
+  { at = "%d", ink = "peach" },
+  { at = "%q", ink = "peach" },
+  { at = "%w", ink = "peach" },
+  { at = "%f", ink = "peach" },
+  { at = "%.1f", ink = "peach" },
+  { at = "%.2f", ink = "peach" },
+  { at = "%g", ink = "peach" },
+  { at = "%t", ink = "peach" },
+  { at = "%T", ink = "peach" },
+  { at = "%x", ink = "peach" },
+  { at = "%02x", ink = "peach" },
+  { at = "%c", ink = "peach" },
+  { at = "%p", ink = "peach" },
+]
+
+[[context]]
+name = "character"
+ink = "green"
+end = "'"
+escape = '\'
+line = true
+
+[[context]]
+name = "raw"
+ink = "green"
+end = "`"
